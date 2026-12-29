@@ -1,16 +1,22 @@
 
 using ClinicManagement.Contexts;
+using ClinicManagement.DTOs.Patients;
+using ClinicManagement.Exceptions;
 using ClinicManagement.Profiles;
 using ClinicManagement.Repositories.Classes;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Classes;
 using ClinicManagement.Services.Interfaces;
+using ClinicManagement.Validators.Patients;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 
 namespace ClinicManagement
 {
     public class Program
     {
+        //bt3na
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
@@ -49,19 +55,35 @@ namespace ClinicManagement
             #region Repositories
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>)); 
+            builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>(); 
+            builder.Services.AddScoped<IDoctorRepository, DoctorRepository>(); 
+            builder.Services.AddScoped<IPatientRepository, PatientRepository>(); 
             #endregion
 
             #region Services
 
             builder.Services.AddScoped<IClinicService, ClinicService>(); 
-            builder.Services.AddScoped<IDoctorService, DoctorService>(); 
+            builder.Services.AddScoped<IDoctorService, DoctorService>();
+            builder.Services.AddScoped<IPatientService, PatientService>();
+            builder.Services.AddScoped<IAppointemntService, AppointmentService>();
             #endregion
+
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>().AddProblemDetails();
+
+            builder.Services.AddValidatorsFromAssemblyContaining<CreatePatientDtoValidator>();
+
+            //builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+
+            //builder.Services.AddScoped<IValidator<CreatePatientDto>, CreatePatientDtoValidator>();
 
 
 
             var app = builder.Build();
 
             await app.MigrateAndSeedAsync();
+
+            // middleware -> pass exception to any implementation of IExceptionHandler
+            app.UseExceptionHandler();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

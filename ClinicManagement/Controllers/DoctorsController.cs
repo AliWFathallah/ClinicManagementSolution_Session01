@@ -5,10 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public class DoctorsController : ControllerBase
+    public class DoctorsController : ApiBaseController
     {
         private readonly IDoctorService _doctorService;
 
@@ -39,6 +36,7 @@ namespace ClinicManagement.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<DoctorDto>> CreateDoctor(CreateDoctorDto dto , CancellationToken ct)
         {
             var doctor = await _doctorService.CreateAsync(dto, ct);
@@ -49,6 +47,7 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult> UpdateDoctor(int id, UpdateDoctorDto dto , CancellationToken ct)
         {
             return await _doctorService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();

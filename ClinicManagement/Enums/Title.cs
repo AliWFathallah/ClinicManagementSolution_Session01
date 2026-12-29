@@ -2,10 +2,8 @@
 {
     public enum Title
     {
-        Professor,
+        Resident,
         Consultant,
-        Specialist,
-        Lecturer,
-        AssistantLecturer
+        Specialist
     }
 }

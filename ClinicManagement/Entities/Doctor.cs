@@ -10,10 +10,14 @@ namespace ClinicManagement.Entities
         public Title Title { get; set; }
         public int YearsOfExperience { get; set; }
 
-        #region Clinic Relation
+        #region Relations
         public int ClinicId { get; set; }
-        public Clinic Clinic { get; set; } = default!; 
+        public Clinic Clinic { get; set; } = default!;
+
+
+        public ICollection<Appointment> Appointments { get; set; } = [];
         #endregion
+
 
     }
 }

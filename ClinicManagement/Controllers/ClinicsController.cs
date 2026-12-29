@@ -1,15 +1,14 @@
 ﻿using ClinicManagement.DTOs.Clinics;
+using ClinicManagement.Exceptions;
 using ClinicManagement.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using System.Runtime.CompilerServices;
 
 namespace ClinicManagement.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public class ClinicsController : ControllerBase
+    public class ClinicsController : ApiBaseController
     {
         private readonly IClinicService _clinicService;
 
@@ -42,17 +41,14 @@ namespace ClinicManagement.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken ct)
         {
-            var clinic = await _clinicService.CreateAsync(dto, ct);
-            //201 created
-            return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
-            /*
-            ActionName --> action that can retrieve the created resource
-            RouteValues --> values required to execute the action
-            Value --> the created resource return in the response body
-            Status code --> 201 created
-            */
+
+                var clinic = await _clinicService.CreateAsync(dto, ct);
+                //201 created
+                return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
+      
         }
 
 
@@ -61,9 +57,11 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
         {
-            return await _clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+
+              return await _clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
         }
 
 
